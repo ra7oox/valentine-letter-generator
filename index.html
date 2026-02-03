@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Love Letter Generator 💌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hearts {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0;
+            animation: float 6s infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        h1 {
+            color: #d63384;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffc0cb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #d63384;
+        }
+
+        button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .letter-container {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(to bottom, #fff9f9, #ffffff);
+            border: 3px solid #d63384;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .letter-container.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .letter-content {
+            line-height: 1.8;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .signature {
+            margin-top: 20px;
+            text-align: right;
+            font-style: italic;
+            color: #d63384;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .actions button {
+            flex: 1;
+            font-size: 14px;
+            padding: 10px;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .new-btn {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .heart-decoration {
+            text-align: center;
+            font-size: 30px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hearts" id="heartsContainer"></div>
+        
+        <h1>💌 Love Letter Generator</h1>
+        <p class="subtitle">Create a personalized Valentine's message</p>
+
+        <div class="input-group">
+            <label for="recipientName">Your Valentine's Name:</label>
+            <input type="text" id="recipientName" placeholder="e.g., Sarah">
+        </div>
+
+        <div class="input-group">
+            <label for="yourName">Your Name:</label>
+            <input type="text" id="yourName" placeholder="e.g., John">
+        </div>
+
+        <div class="input-group">
+            <label for="relationship">Your Relationship:</label>
+            <select id="relationship">
+                <option value="partner">Romantic Partner</option>
+                <option value="crush">Secret Crush</option>
+                <option value="spouse">Spouse</option>
+                <option value="friend">Best Friend</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="tone">Letter Tone:</label>
+            <select id="tone">
+                <option value="romantic">Deeply Romantic</option>
+                <option value="sweet">Sweet & Gentle</option>
+                <option value="playful">Playful & Fun</option>
+                <option value="passionate">Passionate</option>
+            </select>
+        </div>
+
+        <button onclick="generateLetter()">✨ Generate Love Letter ✨</button>
+
+        <div class="letter-container" id="letterContainer">
+            <div class="heart-decoration">❤️ 💕 ❤️</div>
+            <div class="letter-content" id="letterContent"></div>
+            <div class="signature" id="signature"></div>
+            <div class="actions">
+                <button class="copy-btn" onclick="copyLetter()">📋 Copy Letter</button>
+                <button class="new-btn" onclick="resetForm()">💌 Create New</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Floating hearts animation
+        function createFloatingHeart() {
+            const heartsContainer = document.getElementById('heartsContainer');
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heartsContainer.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        setInterval(createFloatingHeart, 800);
+
+        // Letter templates
+        const templates = {
+            romantic: {
+                partner: [
+                    "My Dearest {name},\n\nEvery moment with you feels like a beautiful dream I never want to wake from. Your smile lights up my darkest days, and your love fills my heart with endless joy. You are my everything, my soulmate, my forever.\n\nWith every beat of my heart, I love you more. Thank you for being the most amazing person in my life.",
+                    "To My Beloved {name},\n\nWords cannot express the depth of my love for you. You've transformed my world into something magical, where every day is Valentine's Day. Your presence in my life is the greatest gift I could ever receive.\n\nI promise to cherish you, today and always. You are my one true love.",
+                    "Dear {name},\n\nIn a world full of temporary things, you are my forever. Your love has shown me what true happiness means, and I am endlessly grateful for every moment we share. You complete me in ways I never knew possible.\n\nMy heart belongs to you, now and eternally."
+                ],
+                crush: [
+                    "Dear {name},\n\nI've been wanting to tell you something for a while now... You've captured my heart in ways I never expected. Every time I see you, my world becomes a little brighter. Your smile, your laugh, everything about you is simply amazing.\n\nI hope this Valentine's Day brings you as much joy as you bring to my life, even from afar.",
+                    "To {name},\n\nThere's something special about you that I can't quite put into words. Maybe it's your kindness, maybe it's the way you light up a room. All I know is that thinking of you makes my heart skip a beat.\n\nHappy Valentine's Day to someone who makes life a little more beautiful just by being in it.",
+                    "Hi {name},\n\nI wanted to let you know that you're someone truly special. Your presence has brought so much happiness into my life, and I find myself thinking of you more than I probably should. You make ordinary moments feel extraordinary.\n\nWishing you the most wonderful Valentine's Day."
+                ],
+                spouse: [
+                    "My Darling {name},\n\nAfter all these years together, my love for you only grows stronger. You are my best friend, my partner in everything, and the love of my life. Through all of life's adventures, I'm so grateful to have you by my side.\n\nThank you for being my forever Valentine. I love you more than words can say.",
+                    "To My Amazing {name},\n\nEvery day with you is a blessing. You've been my rock, my joy, and my greatest adventure. Our love story is my favorite, and I can't wait to write more chapters with you.\n\nHere's to us, to our love, and to many more Valentine's Days together. I love you endlessly.",
+                    "Dearest {name},\n\nYou are still the one who makes my heart flutter, even after all this time. Our journey together has been beautiful, filled with love, laughter, and countless precious moments. You are my home, my heart, my everything.\n\nForever yours, always and completely."
+                ],
+                friend: [
+                    "Dear {name},\n\nYou're one of the most special people in my life, and I wanted to remind you how much you mean to me. Your friendship is a treasure that I cherish every single day. You make life brighter, happier, and so much more fun!\n\nHappy Valentine's Day to an incredible friend!",
+                    "Hey {name}!\n\nValentine's Day isn't just for couples – it's for celebrating all the people we love! And you, my friend, are definitely one of those people. Thanks for being awesome, for all the laughs, and for always being there.\n\nYou're the best kind of valentine a person could ask for!",
+                    "To My Wonderful Friend {name},\n\nFriendship like ours is rare and precious. You've been there through thick and thin, and I'm so grateful for you. This Valentine's Day, I want you to know how much you're loved and appreciated.\n\nCheers to our amazing friendship!"
+                ]
+            },
+            sweet: {
+                partner: [
+                    "Sweet {name},\n\nYou make every day feel like Valentine's Day with your gentle love and caring heart. Being with you is like coming home – warm, comfortable, and filled with love. You're my favorite person in the whole world.\n\nThank you for being so wonderfully you. I love you so much!",
+                    "Dear {name},\n\nYour love is like sunshine on a cloudy day, always bringing warmth and light into my life. I feel so lucky to have someone as sweet and caring as you. You make my heart happy in the best way.\n\nSending you all my love this Valentine's Day and always.",
+                    "To {name},\n\nYou have the kindest heart and the sweetest smile. Every moment with you is a gift that I treasure. Thank you for filling my life with so much happiness and love.\n\nYou're simply wonderful, and I'm so grateful for you."
+                ],
+                crush: [
+                    "Hi {name},\n\nI just wanted to send you some Valentine's Day wishes! You have such a wonderful spirit, and I always enjoy our conversations. You brighten my day more than you might realize.\n\nHope your Valentine's Day is as lovely as you are!",
+                    "Dear {name},\n\nThere's something really special about you that always makes me smile. Your kindness and warmth are truly beautiful. I hope this Valentine's Day brings you lots of happiness.\n\nYou deserve all the good things!",
+                    "To {name},\n\nI wanted to let you know that you're pretty amazing. Your positivity and genuine nature are so refreshing. Thank you for being such a bright spot in my life.\n\nWishing you a sweet Valentine's Day!"
+                ],
+                spouse: [
+                    "My Dear {name},\n\nYou're still my favorite person to spend time with, even after all these years. Your love makes everyday moments feel special. I'm so thankful for the life we've built together.\n\nHappy Valentine's Day to my wonderful partner in everything.",
+                    "To {name},\n\nOur love has grown sweeter with time, like fine wine or a favorite song that never gets old. You make my life so much richer and happier. Thank you for being my constant.\n\nI love you more each day.",
+                    "Dearest {name},\n\nYou're my comfort, my joy, and my best friend. Life with you is exactly what I always dreamed it would be – filled with love, laughter, and countless tender moments.\n\nForever grateful for you."
+                ],
+                friend: [
+                    "Dear {name},\n\nYou're such a wonderful friend, and I'm so glad to have you in my life! Thanks for all the good times, the support, and for just being your awesome self.\n\nHappy Valentine's Day to a truly special friend!",
+                    "Hey {name}!\n\nJust wanted to say how much I appreciate our friendship. You make life sweeter and way more fun! Thanks for being such an amazing friend.\n\nHope your Valentine's Day is fantastic!",
+                    "To {name},\n\nFriends like you make the world a better place. Your kindness and friendship mean so much to me. Thank you for being such a great part of my life!\n\nSending you lots of love this Valentine's Day!"
+                ]
+            },
+            playful: {
+                partner: [
+                    "Hey {name}!\n\nGuess what? You're stuck with me! 😄 Lucky you, right? But seriously, you're my favorite weirdo and I love every crazy moment with you. Life with you is the best adventure ever!\n\nHappy Valentine's Day to the person who makes my heart do backflips!",
+                    "Dear {name},\n\nRoses are red, violets are blue, I'm terrible at poems, but I really love you! 💕 You make me laugh, you make me smile, and you make every day feel like the fun kind of chaos.\n\nThanks for being my partner in crime and my valentine!",
+                    "To My Favorite Human {name},\n\nI love you more than pizza, and that's saying A LOT! 🍕❤️ You're funny, cute, and you put up with my silliness – basically, you're perfect. Can't imagine doing this crazy thing called life with anyone else!\n\nLove you to the moon and back!"
+                ],
+                crush: [
+                    "Hi {name}!\n\nSo... I think you're pretty cool. Like, really cool. And smart. And cute. (Am I being too obvious? 😅) Anyway, just wanted to say Happy Valentine's Day to someone who makes me smile like a goofball!\n\nHope your day is as awesome as you are!",
+                    "Dear {name},\n\nFair warning: this might be a little cheesy, but you make my heart do that weird fluttery thing! 🦋 You're amazing and I really enjoy every moment we get to hang out.\n\nWishing you the best Valentine's Day ever!",
+                    "Hey {name},\n\nNot to be dramatic, but I think you're kind of amazing? Every time I see you, I can't help but smile. You've got this awesome vibe that just makes everything better!\n\nHappy Valentine's Day! 💖"
+                ],
+                spouse: [
+                    "Hey {name}!\n\nAnother year, another Valentine's Day with my favorite person! You still make me laugh until I cry, and you still steal the blankets. I wouldn't have it any other way! 😄\n\nLove you forever, you beautiful goofball!",
+                    "To My Partner in Crime {name},\n\nWe've survived another year together! That deserves a medal, don't you think? 🏅 But seriously, you're my best friend and the love of my life. Here's to many more adventures (and dad jokes)!\n\nForever your valentine!",
+                    "Dear {name},\n\nYou + Me = Still the best team ever! Thanks for laughing at my jokes (even the bad ones), for dancing with me in the kitchen, and for being my favorite everything.\n\nLove you more than tacos! 🌮❤️"
+                ],
+                friend: [
+                    "Yo {name}!\n\nYou're basically the best friend a person could ask for! Thanks for being weird with me, for all the inside jokes, and for making life way more fun. You rock! 🎸\n\nHappy Valentine's Day, bestie!",
+                    "Dear {name},\n\nValentine's Day is for celebrating the people we love, and that definitely includes friends who are as awesome as you! Thanks for being my partner in shenanigans!\n\nYou're the best! 💖",
+                    "Hey {name}!\n\nRoses are red, pizza is great, you're my best friend, and together we're first-rate! (I'm a poet now 😎) For real though, you're amazing and I'm lucky to know you!\n\nHappy Valentine's Day!"
+                ]
+            },
+            passionate: {
+                partner: [
+                    "My Love {name},\n\nYou set my soul on fire with a passion that burns brighter every day. Your touch, your kiss, the way you look at me – everything about you ignites something deep within my heart. I am completely, utterly, madly in love with you.\n\nYou are my desire, my passion, my everything. Forever yours.",
+                    "Dearest {name},\n\nMy heart races every time I think of you. The intensity of my love for you is beyond words – it's a fire that never dims, a force that consumes me completely. You are the embodiment of everything I've ever desired.\n\nI love you with every fiber of my being. You are mine, and I am eternally yours.",
+                    "To My One and Only {name},\n\nThe depth of my feelings for you knows no bounds. You ignite a passion in me that I never knew existed. Every moment away from you feels like an eternity. You are my obsession, my muse, my greatest love.\n\nMy heart, body, and soul belong to you completely."
+                ],
+                crush: [
+                    "Dear {name},\n\nI can no longer keep this inside – you've awakened something powerful within me. The way you move, the way you speak, everything about you draws me in like gravity. I'm captivated by you in ways I can't fully explain.\n\nYou've ignited a fire in my heart that refuses to be extinguished.",
+                    "To {name},\n\nThere's an intensity to how I feel about you that I've never experienced before. You consume my thoughts, my dreams, my every waking moment. This connection I feel is electric, powerful, undeniable.\n\nI hope this Valentine's Day, you might feel even a fraction of what I feel for you.",
+                    "{name},\n\nI'm drawn to you like moth to flame, unable to resist the magnetic pull of your presence. You stir something deep and primal within me. The passion I feel when I think of you is overwhelming.\n\nYou're absolutely intoxicating."
+                ],
+                spouse: [
+                    "My Eternal Love {name},\n\nYears together have only intensified the fire between us. You still make my heart race, my pulse quicken, my soul sing. Our passion burns as fiercely now as it did when we first met, perhaps even more so.\n\nI am forever consumed by my love for you. You are my everything.",
+                    "To {name},\n\nThe flames of our love have never dimmed – they've only grown more intense, more beautiful, more all-consuming. You are still the object of my deepest desires, my most passionate dreams.\n\nOur love story is written in fire, and it burns eternal.",
+                    "Dearest {name},\n\nTime has not cooled the heat of my passion for you. If anything, it burns brighter, hotter, more intensely with each passing year. You are the fire in my soul, the beat in my heart, the breath in my lungs.\n\nForever and passionately yours."
+                ],
+                friend: [
+                    "Dear {name},\n\nOur friendship burns with the intensity of a thousand suns! You bring such passion and energy into my life. I'm fiercely grateful for you and fiercely protective of our bond.\n\nHappy Valentine's Day to a friend who means the absolute world to me!",
+                    "To {name},\n\nYou're not just a friend – you're a force of nature in my life! The passion and intensity you bring to our friendship is incredible. I value you more than you could ever know.\n\nCelebrating our amazing friendship this Valentine's Day!",
+                    "{name},\n\nFriendship like ours is rare and powerful. You inspire me, challenge me, and stand by me with unwavering loyalty. I'm passionate about preserving this incredible bond we share.\n\nThank you for being such an extraordinary friend!"
+                ]
+            }
+        };
+
+        function generateLetter() {
+            const recipientName = document.getElementById('recipientName').value.trim();
+            const yourName = document.getElementById('yourName').value.trim();
+            const relationship = document.getElementById('relationship').value;
+            const tone = document.getElementById('tone').value;
+
+            if (!recipientName || !yourName) {
+                alert('Please fill in both names! 💕');
+                return;
+            }
+
+            const letterTemplates = templates[tone][relationship];
+            const randomTemplate = letterTemplates[Math.floor(Math.random() * letterTemplates.length)];
+            const letter = randomTemplate.replace(/{name}/g, recipientName);
+
+            document.getElementById('letterContent').innerText = letter;
+            document.getElementById('signature').innerText = `With all my love,\n${yourName} 💖`;
+            
+            const container = document.getElementById('letterContainer');
+            container.classList.add('show');
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function copyLetter() {
+            const letterContent = document.getElementById('letterContent').innerText;
+            const signature = document.getElementById('signature').innerText;
+            const fullLetter = letterContent + '\n\n' + signature;
+
+            navigator.clipboard.writeText(fullLetter).then(() => {
+                const btn = event.target;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('recipientName').value = '';
+            document.getElementById('yourName').value = '';
+            document.getElementById('letterContainer').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
